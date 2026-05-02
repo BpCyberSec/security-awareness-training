@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Awareness Training | Acme Corporation</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --blue: #58a6ff; --green: #3fb950; --red: #f85149;
+    --orange: #e3743a; --yellow: #d29922; --purple: #bc8cff;
+    --text: #e6edf3; --dim: #8b949e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+  .container { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+  /* Progress bar */
+  .progress-bar-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 20px; margin-bottom: 28px; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; color: var(--dim); }
+  .progress-track { background: var(--bg); border-radius: 8px; height: 10px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, var(--blue), var(--purple)); height: 100%; border-radius: 8px; transition: width 0.5s ease; }
+  /* Module nav */
+  .module-nav { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .module-btn { padding: 6px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--dim); cursor: pointer; font-size: 12px; transition: all 0.2s; }
+  .module-btn.active { border-color: var(--blue); color: var(--blue); background: rgba(88,166,255,0.08); }
+  .module-btn.completed { border-color: var(--green); color: var(--green); background: rgba(63,185,80,0.08); }
+  /* Sections */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  /* Header */
+  .screen-header { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 24px; }
+  .screen-header .mod-badge { display: inline-block; background: rgba(88,166,255,0.1); color: var(--blue); border: 1px solid var(--blue); padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+  .screen-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .screen-header p { color: var(--dim); font-size: 14px; }
+  /* Lesson cards */
+  .lesson-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 18px; }
+  .lesson-card h3 { color: var(--blue); font-size: 16px; font-weight: 600; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .lesson-card p { color: var(--dim); font-size: 14px; margin-bottom: 10px; }
+  .lesson-card ul { padding-left: 20px; }
+  .lesson-card ul li { color: var(--dim); font-size: 14px; padding: 3px 0; }
+  .lesson-card ul li strong { color: var(--text); }
+  /* Example boxes */
+  .example-box { border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .example-box.phishing { background: rgba(248,81,73,0.08); border: 1px solid rgba(248,81,73,0.3); }
+  .example-box.legit { background: rgba(63,185,80,0.08); border: 1px solid rgba(63,185,80,0.3); }
+  .example-box.ai { background: rgba(188,140,255,0.08); border: 1px solid rgba(188,140,255,0.3); }
+  .example-box .ex-header { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .example-box.phishing .ex-header { color: var(--red); }
+  .example-box.legit .ex-header { color: var(--green); }
+  .example-box.ai .ex-header { color: var(--purple); }
+  .example-box .email-field { font-size: 12px; padding: 2px 0; }
+  .example-box .email-field span { color: var(--dim); min-width: 70px; display: inline-block; }
+  .email-body { margin-top: 8px; font-size: 13px; color: var(--text); background: var(--bg); padding: 10px; border-radius: 4px; }
+  .red-flag { color: var(--red); font-weight: 600; }
+  /* Tip boxes */
+  .tip-box { background: rgba(88,166,255,0.06); border-left: 3px solid var(--blue); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+  .tip-box .tip-title { color: var(--blue); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .tip-box p { color: var(--dim); font-size: 13px; }
+  .warn-box { background: rgba(227,116,58,0.06); border-left: 3px solid var(--orange); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+  .warn-box .warn-title { color: var(--orange); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .warn-box p { color: var(--dim); font-size: 13px; }
+  /* Password meter */
+  .password-demo { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .pw-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .pw-row:last-child { border-bottom: none; }
+  .pw-example { font-family: monospace; font-size: 13px; flex: 1; }
+  .pw-strength { font-size: 12px; font-weight: 600; min-width: 90px; text-align: right; }
+  .pw-time { color: var(--dim); font-size: 11px; min-width: 140px; text-align: right; }
+  /* Navigation buttons */
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 28px; }
+  .nav-btn { padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .btn-next { background: var(--blue); color: var(--bg); }
+  .btn-next:hover { background: #79b8ff; }
+  .btn-back { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+  .btn-back:hover { border-color: var(--blue); }
+  /* Quiz */
+  .quiz-q { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
+  .quiz-q .q-num { color: var(--dim); font-size: 12px; margin-bottom: 6px; }
+  .quiz-q .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+  .quiz-option:hover { border-color: var(--blue); }
+  .quiz-option input { display: none; }
+  .quiz-option.selected { border-color: var(--blue); background: rgba(88,166,255,0.08); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(63,185,80,0.08); }
+  .quiz-option.incorrect { border-color: var(--red); background: rgba(248,81,73,0.08); }
+  .quiz-option label { cursor: pointer; font-size: 14px; color: var(--text); flex: 1; }
+  .q-feedback { display: none; font-size: 13px; padding: 8px 12px; border-radius: 4px; margin-top: 8px; }
+  .q-feedback.correct { background: rgba(63,185,80,0.1); color: var(--green); }
+  .q-feedback.incorrect { background: rgba(248,81,73,0.1); color: var(--red); }
+  /* Score screen */
+  .score-display { text-align: center; padding: 40px 20px; }
+  .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--panel); border: 4px solid var(--border); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+  .score-num { font-size: 32px; font-weight: 700; }
+  .score-label { font-size: 12px; color: var(--dim); }
+  .score-rating { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .cert-box { background: var(--panel); border: 2px solid var(--blue); border-radius: 8px; padding: 24px; max-width: 500px; margin: 20px auto; text-align: center; }
+  .cert-box h3 { color: var(--blue); font-size: 18px; margin-bottom: 8px; }
+  .cert-box p { color: var(--dim); font-size: 13px; }
+  /* Welcome screen */
+  .welcome-hero { text-align: center; padding: 40px 20px; }
+  .welcome-hero .badge { display: inline-block; background: rgba(88,166,255,0.1); color: var(--blue); border: 1px solid var(--blue); padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 16px; }
+  .welcome-hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+  .welcome-hero p { color: var(--dim); font-size: 15px; margin-bottom: 24px; }
+  .module-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+  .mod-preview { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: left; }
+  .mod-preview .mp-icon { font-size: 24px; margin-bottom: 8px; }
+  .mod-preview .mp-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .mod-preview .mp-desc { color: var(--dim); font-size: 12px; }
+  .start-btn { background: var(--blue); color: var(--bg); padding: 12px 32px; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .start-btn:hover { background: #79b8ff; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Progress bar -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">
+    <span id="progress-text">Module 1 of 4</span>
+    <span id="progress-pct">0% Complete</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- Module navigation -->
+<div class="module-nav">
+  <div class="module-btn active" id="nav-0" onclick="goTo(0)">Welcome</div>
+  <div class="module-btn" id="nav-1" onclick="goTo(1)">Module 1: Phishing</div>
+  <div class="module-btn" id="nav-2" onclick="goTo(2)">Module 2: Passwords</div>
+  <div class="module-btn" id="nav-3" onclick="goTo(3)">Module 3: AI Risks</div>
+  <div class="module-btn" id="nav-4" onclick="goTo(4)">Quiz</div>
+  <div class="module-btn" id="nav-5" onclick="goTo(5)">Certificate</div>
+</div>
+
+<!-- ================================================================
+     SCREEN 0: Welcome
+================================================================ -->
+<div class="screen active" id="screen-0">
+  <div class="welcome-hero">
+    <div class="badge">Acme Corporation | Annual Security Awareness Training</div>
+    <h1>Stay Secure in 2026</h1>
+    <p>Complete this 15-minute training to learn how to recognize phishing, create strong passwords, and protect the company from AI-powered threats. A certificate of completion will be issued after the quiz.</p>
+    <div class="module-list">
+      <div class="mod-preview">
+        <div class="mp-icon">🎣</div>
+        <div class="mp-title">Module 1: Phishing Recognition</div>
+        <div class="mp-desc">Learn to identify phishing emails, AI-generated attacks, and social engineering tactics before they reach your inbox.</div>
+      </div>
+      <div class="mod-preview">
+        <div class="mp-icon">🔐</div>
+        <div class="mp-title">Module 2: Password Hygiene</div>
+        <div class="mp-desc">Create uncrackable passwords, understand MFA, and avoid the most common credential mistakes employees make.</div>
+      </div>
+      <div class="mod-preview">
+        <div class="mp-icon">🤖</div>
+        <div class="mp-title">Module 3: AI-Specific Risks</div>
+        <div class="mp-desc">Understand what data is safe to share with AI tools, how attackers use AI, and what to do when something feels wrong.</div>
+      </div>
+      <div class="mod-preview">
+        <div class="mp-icon">📋</div>
+        <div class="mp-title">Final Quiz + Certificate</div>
+        <div class="mp-desc">10 questions covering all three modules. Score 70% or higher to receive your annual compliance certificate.</div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="goTo(1)">Begin Training</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN 1: Phishing Module
+================================================================ -->
+<div class="screen" id="screen-1">
+  <div class="screen-header">
+    <div class="mod-badge">MODULE 1 OF 3</div>
+    <h1>Phishing Recognition</h1>
+    <p>Phishing is the #1 cause of data breaches. In 2025, AI-generated phishing emails became nearly indistinguishable from legitimate communications. This module teaches you to spot the red flags even when the email looks perfect.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>The 7 Red Flags of Phishing Emails</h3>
+    <ul>
+      <li><strong>Urgency and pressure</strong> — "Your account will be suspended in 24 hours!" Real companies give you time.</li>
+      <li><strong>Suspicious sender domain</strong> — "IT-Helpdesk@corp-acme-support.com" vs "it@acme.com". One character difference, full access.</li>
+      <li><strong>Generic greeting</strong> — "Dear Customer" or "Dear User" instead of your name suggests a mass phishing campaign.</li>
+      <li><strong>Hover before you click</strong> — Hover over any link and check the actual URL in the status bar before clicking.</li>
+      <li><strong>Unexpected attachments</strong> — You weren't expecting this file. Call the sender directly using a known phone number to verify.</li>
+      <li><strong>Requests for credentials</strong> — Legitimate IT will NEVER ask for your password via email.</li>
+      <li><strong>Too good to be true</strong> — Prize notifications, gift cards, or unexpected bonuses via email are always attacks.</li>
+    </ul>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Can You Spot the Phishing Email?</h3>
+    <div class="example-box phishing">
+      <div class="ex-header">PHISHING EMAIL</div>
+      <div class="email-field"><span>From:</span> <span class="red-flag">IT-Helpdesk@corp-acme-support.com</span> <span style="color:var(--dim); font-size:11px">(note: NOT acme.com)</span></div>
+      <div class="email-field"><span>To:</span> jsmith@acme.com</div>
+      <div class="email-field"><span>Subject:</span> <span class="red-flag">URGENT: Your VPN Certificate Expires in 2 Hours — Action Required</span></div>
+      <div class="email-body">
+        Dear Acme Employee,<br><br>
+        <span class="red-flag">Your VPN certificate will expire in 2 hours.</span> You must renew it immediately or <span class="red-flag">lose access to all corporate systems.</span><br><br>
+        <span class="red-flag">Click here to download your renewal certificate: [VPN_Cert_Update_2026.iso]</span><br><br>
+        — IT Support Team
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--red);">
+        Red flags: Fake domain | Urgency pressure | ISO attachment (not a real certificate format) | Threatening consequences
+      </div>
+    </div>
+    <div class="example-box legit">
+      <div class="ex-header">LEGITIMATE EMAIL</div>
+      <div class="email-field"><span>From:</span> <span style="color:var(--green)">it@acme.com</span></div>
+      <div class="email-field"><span>To:</span> jsmith@acme.com</div>
+      <div class="email-field"><span>Subject:</span> Scheduled VPN Maintenance This Weekend</div>
+      <div class="email-body">
+        Hi John,<br><br>
+        We will be performing scheduled VPN maintenance on Saturday from 10pm-2am EST. During this window, remote access will be unavailable. No action is required from you.<br><br>
+        If you have questions, contact the IT Help Desk at x4400 or helpdesk@acme.com.<br><br>
+        — IT Operations
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--green);">
+        Legitimate signals: Correct domain | No urgency | No attachments | Provides a way to verify | No credential request
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>AI-Generated Phishing: The New Threat</h3>
+    <p>As of 2025, attackers use AI to generate perfectly written, highly personalized phishing emails that contain no grammar errors and reference real details about you from LinkedIn. <strong>Traditional red flags (typos, bad grammar) no longer apply.</strong></p>
+    <div class="example-box ai">
+      <div class="ex-header">AI-GENERATED SPEARPHISHING EXAMPLE</div>
+      <div class="email-body">
+        Hi John,<br><br>
+        I saw you spoke at the Houston ISACA chapter last month — great session on third-party risk. I'm following up on the vendor assessment we discussed for Q2. I've attached the updated questionnaire you requested from the TechConf panel.<br><br>
+        Best, Sarah Williams | Acme Procurement
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--purple);">
+        AI red flags: You don't remember requesting this | Attachment you didn't expect | Verify by calling "Sarah" directly before opening anything
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-title">THE ONE RULE THAT SAVES YOU</div>
+      <p>If an email asks you to click a link, open an attachment, or enter credentials — and you weren't expecting it — <strong>pick up the phone and call the sender directly using a number you look up yourself.</strong> This single step stops 99% of attacks.</p>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn btn-back" onclick="goTo(0)">Back</button>
+    <button class="nav-btn btn-next" onclick="goTo(2)">Next: Password Hygiene</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN 2: Password Module
+================================================================ -->
+<div class="screen" id="screen-2">
+  <div class="screen-header">
+    <div class="mod-badge">MODULE 2 OF 3</div>
+    <h1>Password Hygiene</h1>
+    <p>Your password is the last line of defense when everything else fails. This module covers what makes passwords strong in 2026, why MFA matters, and the most common mistakes to avoid.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Password Strength: What the Research Says</h3>
+    <p>NIST SP 800-63B (2024 update) changed the rules. Length beats complexity. A 16-character passphrase is vastly more secure than a short complex password you reuse everywhere.</p>
+    <div class="password-demo">
+      <div class="pw-row"><span class="pw-example">P@ssw0rd</span><span class="pw-strength" style="color:var(--red)">Very Weak</span><span class="pw-time">Cracked in &lt; 1 second (in top 1000 list)</span></div>
+      <div class="pw-row"><span class="pw-example">Summer2026!</span><span class="pw-strength" style="color:var(--orange)">Weak</span><span class="pw-time">Cracked in 2-3 minutes (seasonal pattern)</span></div>
+      <div class="pw-row"><span class="pw-example">Tr0ub4dor&3</span><span class="pw-strength" style="color:var(--yellow)">Moderate</span><span class="pw-time">~3 days with GPU cluster</span></div>
+      <div class="pw-row"><span class="pw-example">correct-horse-battery-staple</span><span class="pw-strength" style="color:var(--green)">Strong</span><span class="pw-time">~550 years with current hardware</span></div>
+      <div class="pw-row"><span class="pw-example">mH7#kP9@xQ2$vL8&nR5!</span><span class="pw-strength" style="color:var(--blue)">Very Strong</span><span class="pw-time">Billions of years (use a password manager)</span></div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-title">USE A PASSPHRASE</div>
+      <p>Pick 4 random words: "correct-horse-battery-staple". Easy to remember, hard to crack. Even better: use a password manager (1Password, Bitwarden) and let it generate 20+ character random passwords for every site.</p>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>Multi-Factor Authentication (MFA) — Not Optional</h3>
+    <p>Even the strongest password can be stolen in a phishing attack. MFA means an attacker who steals your password still can't get in without your second factor.</p>
+    <ul>
+      <li><strong>Best: Hardware security key</strong> (YubiKey) — phishing-resistant, highest security</li>
+      <li><strong>Good: Authenticator app</strong> (Microsoft Authenticator, Google Authenticator) — generates time-based codes</li>
+      <li><strong>Acceptable: Push notification</strong> — convenient but vulnerable to MFA fatigue attacks</li>
+      <li><strong>Avoid: SMS text code</strong> — vulnerable to SIM swapping. Don't rely on this alone.</li>
+    </ul>
+    <div class="warn-box">
+      <div class="warn-title">MFA FATIGUE ATTACKS</div>
+      <p>Attackers send dozens of MFA push notifications hoping you'll approve one by mistake. If you receive unexpected MFA prompts you didn't initiate, <strong>deny all of them and call IT immediately</strong> — your password has been compromised.</p>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>The Three Rules of Password Security</h3>
+    <ul>
+      <li><strong>Never reuse passwords</strong> — One breach exposes every account that uses the same password. Use a password manager to generate unique passwords for everything.</li>
+      <li><strong>Never share passwords</strong> — Not with your manager, not with IT support, not ever. Real IT will never ask. If someone asks for your password, report it immediately.</li>
+      <li><strong>Change it when it's compromised</strong> — NIST no longer recommends forced rotation. Change your password when you know or suspect it was exposed, not on an arbitrary schedule.</li>
+    </ul>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn btn-back" onclick="goTo(1)">Back</button>
+    <button class="nav-btn btn-next" onclick="goTo(3)">Next: AI Risks</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN 3: AI Risks Module
+================================================================ -->
+<div class="screen" id="screen-3">
+  <div class="screen-header">
+    <div class="mod-badge">MODULE 3 OF 3</div>
+    <h1>AI-Specific Security Risks</h1>
+    <p>AI tools like ChatGPT, Microsoft Copilot, and Google Gemini can increase your productivity significantly. But they also introduce new privacy and security risks that every employee must understand.</p>
+  </div>
+
+  <div class="lesson-card">
+    <h3>What You Should NEVER Put into a Public AI Tool</h3>
+    <ul>
+      <li><strong>Customer data</strong> — Names, emails, account numbers, or any personally identifiable information (PII)</li>
+      <li><strong>Internal financial data</strong> — Revenue figures, earnings forecasts, M&A plans</li>
+      <li><strong>Passwords or credentials</strong> — Never paste API keys, passwords, or access tokens into any AI chat</li>
+      <li><strong>Proprietary source code</strong> — Unreleased product code or internal tooling</li>
+      <li><strong>Legal or HR documents</strong> — Employee files, legal strategy, contract terms</li>
+      <li><strong>Confidential client information</strong> — Anything subject to NDA or attorney-client privilege</li>
+    </ul>
+    <div class="warn-box">
+      <div class="warn-title">WHY IT MATTERS</div>
+      <p>Public AI tools use your prompts to improve their models. Data you enter may be seen by AI company employees during review, stored indefinitely, or potentially returned to other users. <strong>Treat a public AI like a public forum.</strong></p>
+    </div>
+    <div class="tip-box">
+      <div class="tip-title">COMPANY-APPROVED AI TOOLS</div>
+      <p>Acme provides <strong>Microsoft Copilot for Enterprise</strong> with data protection enabled. Company data is never used for model training in this version. Use this for work tasks, not consumer AI tools. Questions? Contact the CISO office.</p>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>How Attackers Are Using AI Against You</h3>
+    <ul>
+      <li><strong>AI-generated phishing emails</strong> — Perfect grammar, personalized to you, referencing real events from your LinkedIn profile. Grammar errors are no longer a reliable signal.</li>
+      <li><strong>Deepfake voice and video</strong> — Attackers clone voices of executives to authorize wire transfers or access. In 2025, multiple companies lost millions to AI voice deepfakes.</li>
+      <li><strong>AI-powered password cracking</strong> — AI dramatically speeds up dictionary attacks by predicting password patterns based on leaked data.</li>
+      <li><strong>Automated social engineering</strong> — AI chatbots that conduct relationship-building campaigns over weeks before requesting access or information.</li>
+    </ul>
+    <div class="example-box ai">
+      <div class="ex-header">REAL SCENARIO: AI VOICE DEEPFAKE</div>
+      <div class="email-body" style="font-style: italic;">
+        "Hi, this is David Kim, CFO. I need you to process an emergency wire transfer of $2.3M for a confidential acquisition we're finalizing today. I'll send you the details in an email — please process it before end of day. This is time-sensitive and confidential."
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:var(--purple);">
+        This voice call sounded exactly like the real CFO. The voice was cloned from 3 minutes of earnings call audio. Always verify financial requests through a second channel using a known number.
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-card">
+    <h3>If Something Feels Wrong — Report It</h3>
+    <p>You are Acme's most important security sensor. If something feels off — an unexpected email, a strange request, a voice that "sounds like" your boss but the request is unusual — trust your instincts.</p>
+    <div class="tip-box">
+      <div class="tip-title">HOW TO REPORT</div>
+      <p><strong>Email:</strong> security@acme.com | <strong>Phone:</strong> x4400 | <strong>Teams:</strong> @Security Channel<br>
+      Reporting suspected incidents is protected. There is no penalty for a false alarm. There IS a penalty for ignoring a real attack.</p>
+    </div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn btn-back" onclick="goTo(2)">Back</button>
+    <button class="nav-btn btn-next" onclick="goTo(4)">Take the Quiz</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN 4: Quiz
+================================================================ -->
+<div class="screen" id="screen-4">
+  <div class="screen-header">
+    <div class="mod-badge">FINAL QUIZ</div>
+    <h1>Knowledge Check</h1>
+    <p>10 questions covering all three modules. Score 70% or higher to receive your certificate of completion. You may review the modules before submitting.</p>
+  </div>
+
+  <div id="quiz-container">
+    <!-- Q1 -->
+    <div class="quiz-q" id="q1">
+      <div class="q-num">Question 1 of 10</div>
+      <div class="q-text">Which of the following is the STRONGEST password?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q1', false)"><label>P@ssw0rd1!</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q1', false)"><label>Summer2026!</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q1', true)"><label>correct-horse-battery-staple</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q1', false)"><label>ABC123xyz</label></div>
+      </div>
+      <div class="q-feedback" id="q1-feedback"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-q" id="q2">
+      <div class="q-num">Question 2 of 10</div>
+      <div class="q-text">You receive an email from "IT-Helpdesk@corp-acme-support.com" asking you to click a link to renew your VPN certificate. What do you do?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q2', false)"><label>Click the link — IT sent it</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q2', false)"><label>Reply to the email asking if it's legitimate</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q2', true)"><label>Call IT at a known number to verify, then report the email to security@acme.com</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q2', false)"><label>Forward it to your manager</label></div>
+      </div>
+      <div class="q-feedback" id="q2-feedback"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-q" id="q3">
+      <div class="q-num">Question 3 of 10</div>
+      <div class="q-text">A colleague asks for your password to access a shared file while you're on vacation. What do you do?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q3', false)"><label>Share it — they're a trusted colleague</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q3', false)"><label>Share it but change it when you return</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q3', true)"><label>Never share passwords — ask IT to grant them temporary access directly</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q3', false)"><label>Share it via encrypted email</label></div>
+      </div>
+      <div class="q-feedback" id="q3-feedback"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-q" id="q4">
+      <div class="q-num">Question 4 of 10</div>
+      <div class="q-text">Which of the following is safe to paste into a free public AI tool like ChatGPT?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q4', false)"><label>A customer support email containing their name and account number</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q4', true)"><label>A publicly available press release you want to summarize</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q4', false)"><label>Internal financial projections</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q4', false)"><label>An NDA-covered vendor contract</label></div>
+      </div>
+      <div class="q-feedback" id="q4-feedback"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-q" id="q5">
+      <div class="q-num">Question 5 of 10</div>
+      <div class="q-text">You receive 15 MFA approval push notifications in 5 minutes that you didn't initiate. What does this likely mean?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q5', false)"><label>A system glitch — approve one to stop the notifications</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q5', true)"><label>Your password was stolen — deny all and call IT immediately</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q5', false)"><label>A routine IT security test</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q5', false)"><label>Your phone is malfunctioning</label></div>
+      </div>
+      <div class="q-feedback" id="q5-feedback"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="quiz-q" id="q6">
+      <div class="q-num">Question 6 of 10</div>
+      <div class="q-text">Which MFA method is most resistant to phishing attacks?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q6', false)"><label>SMS text code</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q6', false)"><label>Email code</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q6', false)"><label>Authenticator app time-based code</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q6', true)"><label>Hardware security key (YubiKey)</label></div>
+      </div>
+      <div class="q-feedback" id="q6-feedback"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="quiz-q" id="q7">
+      <div class="q-num">Question 7 of 10</div>
+      <div class="q-text">An AI-generated phishing email is different from a traditional one because:</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q7', false)"><label>It always comes from a foreign country</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q7', true)"><label>It has perfect grammar and personalized details that make traditional red flags less reliable</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q7', false)"><label>It can only be sent to executives</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q7', false)"><label>It always includes an attachment</label></div>
+      </div>
+      <div class="q-feedback" id="q7-feedback"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="quiz-q" id="q8">
+      <div class="q-num">Question 8 of 10</div>
+      <div class="q-text">According to NIST guidelines, when should you change your password?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q8', false)"><label>Every 90 days regardless of any breach</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q8', false)"><label>Every month</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q8', true)"><label>When you know or suspect it has been compromised</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q8', false)"><label>Only when IT forces a reset</label></div>
+      </div>
+      <div class="q-feedback" id="q8-feedback"></div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="quiz-q" id="q9">
+      <div class="q-num">Question 9 of 10</div>
+      <div class="q-text">You receive a voicemail from someone who sounds exactly like your CFO requesting an urgent wire transfer. What do you do?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q9', false)"><label>Process the transfer — it was the CFO's voice</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q9', false)"><label>Reply to the voicemail to confirm</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q9', false)"><label>Email the CFO to verify</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q9', true)"><label>Call the CFO directly on their known work number before taking any action — AI can clone voices</label></div>
+      </div>
+      <div class="q-feedback" id="q9-feedback"></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="quiz-q" id="q10">
+      <div class="q-num">Question 10 of 10</div>
+      <div class="q-text">If you accidentally click a suspicious link or open a suspicious attachment, you should:</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="selectOption(this, 'q10', false)"><label>Hope nothing bad happens and don't mention it</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q10', false)"><label>Run a virus scan and if it comes up clean, don't report it</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q10', true)"><label>Immediately disconnect from the network and contact IT Security — early reporting minimizes damage</label></div>
+        <div class="quiz-option" onclick="selectOption(this, 'q10', false)"><label>Restart your computer</label></div>
+      </div>
+      <div class="q-feedback" id="q10-feedback"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="nav-btn btn-back" onclick="goTo(3)">Back to Modules</button>
+      <button class="nav-btn btn-next" onclick="submitQuiz()">Submit Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCREEN 5: Certificate / Results
+================================================================ -->
+<div class="screen" id="screen-5">
+  <div class="score-display">
+    <div class="score-circle" id="score-circle">
+      <div class="score-num" id="score-num">--</div>
+      <div class="score-label">/ 10</div>
+    </div>
+    <div class="score-rating" id="score-rating"></div>
+    <p id="score-message" style="color:var(--dim); margin-bottom:20px;"></p>
+
+    <div class="cert-box" id="cert-box" style="display:none;">
+      <h3>Certificate of Completion</h3>
+      <p style="font-size:16px; margin:10px 0;">This certifies that</p>
+      <p style="font-size:20px; font-weight:700; color:var(--text); margin:6px 0;" id="cert-name">Employee Name</p>
+      <p style="font-size:13px; margin:8px 0;">has successfully completed the</p>
+      <p style="font-size:15px; font-weight:600; color:var(--blue); margin:6px 0;">2026 Annual Security Awareness Training</p>
+      <p style="font-size:12px; color:var(--dim); margin:12px 0;">Covering: Phishing Recognition | Password Hygiene | AI Security Risks</p>
+      <p style="font-size:12px; color:var(--dim);">Acme Corporation | Issued: <span id="cert-date"></span> | Valid: 1 Year</p>
+    </div>
+
+    <div id="retry-box" style="display:none; margin-top:20px;">
+      <p style="color:var(--dim); margin-bottom:12px;">Review the modules and try again to earn your certificate.</p>
+      <button class="nav-btn btn-next" onclick="goTo(1)">Review Modules</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+const TOTAL_SCREENS = 6;
+let currentScreen = 0;
+let answers = {};
+const correctAnswers = {
+  q1: 2, q2: 2, q3: 2, q4: 1, q5: 1,
+  q6: 3, q7: 1, q8: 2, q9: 3, q10: 2
+};
+const explanations = {
+  q1: "Passphrases (multiple random words) are significantly harder to crack than short complex passwords. Length is the most important factor.",
+  q2: "Never click links or reply to suspicious emails. Always verify through a known, trusted contact method — not through the email itself.",
+  q3: "Passwords must never be shared. IT can grant temporary direct access without exposing your credentials.",
+  q4: "Only publicly available information is safe to put into public AI tools. All confidential company data is off-limits.",
+  q5: "Unsolicited MFA push notifications are a sign of an MFA fatigue attack — someone has your password and is trying to trick you into approving access.",
+  q6: "Hardware security keys are phishing-resistant because they bind to the specific site domain. Even if you're tricked into a fake site, the key won't authenticate.",
+  q7: "AI-generated phishing has perfect grammar and personalized details scraped from social media, making it far harder to detect than traditional phishing.",
+  q8: "NIST SP 800-63B recommends changing passwords when compromised, not on an arbitrary schedule. Forced rotation often leads to predictable password patterns.",
+  q9: "AI voice deepfakes are increasingly used for financial fraud. Always verify unusual financial requests via a second channel using a number you look up yourself.",
+  q10: "Immediate reporting allows IT to contain a potential breach. Every minute matters. There is no penalty for reporting an accidental click."
+};
+
+function goTo(n) {
+  document.getElementById('screen-' + currentScreen).classList.remove('active');
+  document.getElementById('nav-' + currentScreen).classList.remove('active');
+  currentScreen = n;
+  document.getElementById('screen-' + n).classList.add('active');
+  document.getElementById('nav-' + n).classList.add('active');
+  const pct = Math.round((n / (TOTAL_SCREENS - 1)) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '% Complete';
+  document.getElementById('progress-text').textContent = n === 0 ? 'Welcome' :
+    n <= 3 ? 'Module ' + n + ' of 3' : n === 4 ? 'Quiz' : 'Certificate';
+  window.scrollTo(0, 0);
+}
+
+function selectOption(el, qId, isCorrect) {
+  const container = el.closest('.quiz-q');
+  container.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected', 'correct', 'incorrect'));
+  el.classList.add('selected');
+  answers[qId] = isCorrect;
+  const options = container.querySelectorAll('.quiz-option');
+  const idx = Array.from(options).indexOf(el);
+  answers[qId + '_idx'] = idx;
+}
+
+function submitQuiz() {
+  let score = 0;
+  let attempted = 0;
+  for (let i = 1; i <= 10; i++) {
+    const qId = 'q' + i;
+    const feedback = document.getElementById(qId + '-feedback');
+    const container = document.getElementById(qId);
+    const options = container.querySelectorAll('.quiz-option');
+    const correctIdx = correctAnswers[qId];
+
+    if (answers[qId] !== undefined) {
+      attempted++;
+      if (answers[qId] === true) {
+        score++;
+        options[answers[qId + '_idx']].classList.add('correct');
+        feedback.textContent = 'Correct! ' + explanations[qId];
+        feedback.className = 'q-feedback correct';
+      } else {
+        options[answers[qId + '_idx']].classList.add('incorrect');
+        options[correctIdx].classList.add('correct');
+        feedback.textContent = 'Incorrect. ' + explanations[qId];
+        feedback.className = 'q-feedback incorrect';
+      }
+      feedback.style.display = 'block';
+    } else {
+      options[correctIdx].classList.add('correct');
+      feedback.textContent = 'Not answered. ' + explanations[qId];
+      feedback.className = 'q-feedback incorrect';
+      feedback.style.display = 'block';
+    }
+  }
+
+  document.getElementById('nav-5').classList.add(score >= 7 ? 'completed' : '');
+  goTo(5);
+
+  const circle = document.getElementById('score-circle');
+  const pct = score / 10;
+  let color, rating, message;
+  if (pct >= 0.9) { color = '#3fb950'; rating = 'Excellent!'; message = 'Outstanding performance. You are well-prepared to protect Acme from security threats.'; }
+  else if (pct >= 0.7) { color = '#58a6ff'; rating = 'Passed!'; message = 'Good job. You have met the minimum requirement for annual security training compliance.'; }
+  else { color = '#f85149'; rating = 'Did Not Pass'; message = 'You need 7/10 to pass. Review the modules below and retake the quiz.'; }
+
+  circle.style.borderColor = color;
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-num').style.color = color;
+  document.getElementById('score-rating').textContent = rating;
+  document.getElementById('score-rating').style.color = color;
+  document.getElementById('score-message').textContent = message;
+
+  if (pct >= 0.7) {
+    document.getElementById('cert-box').style.display = 'block';
+    document.getElementById('cert-name').textContent = 'Acme Corporation Employee';
+    document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+  } else {
+    document.getElementById('retry-box').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>
